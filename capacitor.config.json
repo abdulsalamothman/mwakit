@@ -2,7 +2,7 @@
   "appId": "com.mawaqit.app",
   "appName": "مواقيت الصلاة",
   "webDir": "www",
-  "backgroundColor": "#182135",
+  "backgroundColor": "#0E1730",
   "android": {
     "allowMixedContent": true
   },
