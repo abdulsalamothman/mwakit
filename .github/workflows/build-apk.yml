@@ -35,6 +35,9 @@ jobs:
       - name: Use Mwaqit app icons
         run: cp -r resources/android/. android/app/src/main/res/
 
+      - name: Allow exact-time prayer notifications
+        run: sed -i 's#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+
       - name: Sync web assets
         run: npx cap sync android
 

@@ -5,5 +5,11 @@
   "backgroundColor": "#182135",
   "android": {
     "allowMixedContent": true
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_mwaqit",
+      "iconColor": "#1E3A8A"
+    }
   }
 }

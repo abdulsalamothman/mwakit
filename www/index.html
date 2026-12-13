@@ -1579,6 +1579,7 @@ function saveReminders(){
   try{
     localStorage.setItem('prayerReminders', JSON.stringify(reminders));
   }catch(e){ /* ignore */ }
+  scheduleNativePrayersSoon();
 }
 
 function unlockAudio(){
@@ -1744,8 +1745,10 @@ document.getElementById('enableRemindersBtn').addEventListener('click', async ()
   if(typeof Notification !== 'undefined' && Notification.permission !== 'granted'){
     try{ await Notification.requestPermission(); }catch(e){ /* ignore */ }
   }
+  await requestNativeNotificationAccess();
   remindersEnabled = true;
   try{ localStorage.setItem('remindersEnabled', '1'); }catch(e){}
+  scheduleNativePrayersSoon();
   document.getElementById('enableBanner').style.display = 'none';
   if(!reminders['Dhuhr'].enabled && !MAIN_KEYS.some(k=>reminders[k].enabled)){
     MAIN_KEYS.forEach(k=> reminders[k].enabled = true);
@@ -2030,6 +2033,7 @@ async function loadFor(lat, lon, label){
     const data = await fetchTimings(lat, lon);
     state.timings = data.timings;
     renderDate(data);
+    scheduleNativePrayersSoon();
     document.getElementById('status').remove();
     tick();
   }catch(e){
@@ -2039,6 +2043,120 @@ async function loadFor(lat, lon, label){
     }
   }
 }
+
+// ---- Native prayer notifications (Android, work while the app is closed) ----
+// Uses @capacitor/local-notifications: the phone itself fires each notification at the
+// scheduled time, so the app does not need to be open. Prayers for the next 14 days are
+// scheduled; they are rescheduled whenever the app opens or a reminder setting changes.
+const NATIVE_NOTIF_BASE_ID = 100000;   // ids we own: 100000 + day*10 + prayer index
+const NATIVE_DAYS_AHEAD = 14;
+const NATIVE_CHANNEL = 'prayer-times';
+
+function nativeNotifications(){
+  const C = window.Capacitor;
+  if(!C || !C.isNativePlatform || !C.isNativePlatform()) return null;
+  return (C.Plugins && C.Plugins.LocalNotifications) || null;
+}
+
+async function requestNativeNotificationAccess(){
+  const LN = nativeNotifications();
+  if(!LN) return;
+  try{
+    let perm = await LN.checkPermissions();
+    if(perm.display !== 'granted') perm = await LN.requestPermissions();
+    // Android 12+: exact alarms, so the notification comes on the minute
+    if(LN.checkExactNotificationSetting){
+      const ex = await LN.checkExactNotificationSetting();
+      if(ex.exact_alarm !== 'granted' && LN.changeExactNotificationSetting){
+        await LN.changeExactNotificationSetting();
+      }
+    }
+  }catch(e){ /* ignore */ }
+}
+
+async function fetchMonthTimings(lat, lon, year, month){
+  const url = `https://api.aladhan.com/v1/calendar/${year}/${month}?latitude=${lat}&longitude=${lon}&method=3`;
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('network');
+  const data = await res.json();
+  return data.data || [];
+}
+
+function notifText(prayerAr, offset){
+  if(offset < 0) return { title: `اقترب وقت صلاة ${prayerAr}`, body: `بعد ${-offset} دقائق يحين وقت صلاة ${prayerAr}` };
+  if(offset > 0) return { title: `تذكير: صلاة ${prayerAr}`, body: `مضت ${offset} دقائق على أذان ${prayerAr}` };
+  return { title: `حان وقت صلاة ${prayerAr}`, body: `حيّ على الصلاة — حان الآن وقت صلاة ${prayerAr}` };
+}
+
+let nativeScheduleTimer = null;
+function scheduleNativePrayersSoon(){
+  if(!nativeNotifications()) return;
+  clearTimeout(nativeScheduleTimer);
+  nativeScheduleTimer = setTimeout(()=>{ scheduleNativePrayers().catch(()=>{}); }, 800);
+}
+
+async function scheduleNativePrayers(){
+  const LN = nativeNotifications();
+  if(!LN || !state.coords) return;
+
+  // remove what we scheduled before
+  try{
+    const pending = await LN.getPending();
+    const ours = (pending.notifications || []).filter(n => n.id >= NATIVE_NOTIF_BASE_ID);
+    if(ours.length) await LN.cancel({ notifications: ours.map(n => ({ id: n.id })) });
+  }catch(e){ /* ignore */ }
+
+  if(!remindersEnabled || !MAIN_KEYS.some(k => reminders[k] && reminders[k].enabled)) return;
+  try{
+    const perm = await LN.checkPermissions();
+    if(perm.display !== 'granted') return;
+  }catch(e){ return; }
+
+  try{
+    await LN.createChannel({ id: NATIVE_CHANNEL, name: 'مواقيت الصلاة', description: 'تنبيه عند دخول وقت الصلاة',
+      importance: 5, visibility: 1, vibration: true });
+  }catch(e){ /* ignore */ }
+
+  const { lat, lon } = state.coords;
+  const now = new Date();
+  const days = [];
+  const months = [[now.getFullYear(), now.getMonth()+1]];
+  const later = new Date(now.getFullYear(), now.getMonth(), now.getDate() + NATIVE_DAYS_AHEAD);
+  if(later.getMonth() !== now.getMonth()) months.push([later.getFullYear(), later.getMonth()+1]);
+  for(const [y, m] of months){
+    try{ days.push(...await fetchMonthTimings(lat, lon, y, m)); }catch(e){ /* ignore */ }
+  }
+  if(!days.length) return;
+
+  const list = [];
+  days.forEach(day => {
+    const [dd, mm, yyyy] = day.date.gregorian.date.split('-').map(Number);
+    const dayDate = new Date(yyyy, mm-1, dd);
+    const dayIndex = Math.round((dayDate - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+    if(dayIndex < 0 || dayIndex >= NATIVE_DAYS_AHEAD) return;
+    MAIN_KEYS.forEach((k, pi) => {
+      const r = reminders[k];
+      if(!r || !r.enabled || !day.timings[k]) return;
+      const [h, min] = day.timings[k].split(' ')[0].split(':').map(Number);
+      const at = new Date(yyyy, mm-1, dd, h, min + (r.offset || 0), 0);
+      if(at <= now) return;
+      const p = PRAYERS.find(x => x.key === k);
+      const t = notifText(p.ar, r.offset || 0);
+      list.push({
+        id: NATIVE_NOTIF_BASE_ID + dayIndex*10 + pi,
+        title: t.title,
+        body: t.body,
+        channelId: NATIVE_CHANNEL,
+        schedule: { at, allowWhileIdle: true }
+      });
+    });
+  });
+  if(list.length) await LN.schedule({ notifications: list });
+}
+
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState === 'visible') scheduleNativePrayersSoon();
+});
 
 // ---- Qibla compass ----
 const KAABA = {lat:21.4225, lon:39.8262};
