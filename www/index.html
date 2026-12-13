@@ -1127,6 +1127,15 @@
     </div>
   </div>
 
+  <div class="night-card" id="notifTestCard">
+    <div class="night-title">فحص التنبيهات</div>
+    <div class="night-row" style="flex-wrap:wrap;gap:10px;">
+      <span class="night-label">جرّب تنبيه بعد ١٥ ثانية واعرف لو في شي ناقص</span>
+      <button class="adhan-voice-btn" id="notifTestBtn">فحص الآن</button>
+    </div>
+    <div id="notifTestResult" style="font-size:13px;line-height:1.9;color:var(--cream);white-space:pre-line;"></div>
+  </div>
+
   <div class="enable-banner" id="enableBanner">
     <span>فعّل التنبيهات باش يشتغل الأذان تلقائياً وقت الصلاة</span>
     <button id="enableRemindersBtn">تفعيل</button>
@@ -2100,9 +2109,20 @@ function scheduleNativePrayersSoon(){
   nativeScheduleTimer = setTimeout(()=>{ scheduleNativePrayers().catch(()=>{}); }, 800);
 }
 
+let nativeAccessAskedThisSession = false;
 async function scheduleNativePrayers(){
   const LN = nativeNotifications();
   if(!LN || !state.coords) return;
+  // a reminder is on but permission was never asked (e.g. bells set before an update): ask once
+  const anyOn = (remindersEnabled && MAIN_KEYS.some(k => reminders[k] && reminders[k].enabled)) ||
+    Object.keys(extraReminders).some(k => extraReminders[k] && extraReminders[k].enabled);
+  if(anyOn && !nativeAccessAskedThisSession){
+    nativeAccessAskedThisSession = true;
+    try{
+      const perm = await LN.checkPermissions();
+      if(perm.display !== 'granted') await requestNativeNotificationAccess();
+    }catch(e){ /* ignore */ }
+  }
 
   // remove what we scheduled before
   try{
@@ -2212,6 +2232,52 @@ async function scheduleNativePrayers(){
 
   if(list.length) await LN.schedule({ notifications: list });
 }
+
+async function runNotificationTest(){
+  const out = document.getElementById('notifTestResult');
+  const lines = [];
+  const show = () => { out.textContent = lines.join('\n'); };
+  const C = window.Capacitor;
+  if(!C || !C.isNativePlatform || !C.isNativePlatform()){
+    lines.push('✗ التطبيق مش شغال كتطبيق أندرويد (افتحه من التطبيق المثبّت، مش من المتصفح).'); show(); return;
+  }
+  const LN = nativeNotifications();
+  if(!LN){ lines.push('✗ إضافة التنبيهات مش موجودة في هذي النسخة — نزّل آخر نسخة.'); show(); return; }
+  lines.push('✓ إضافة التنبيهات موجودة');
+  try{
+    let perm = await LN.checkPermissions();
+    if(perm.display !== 'granted') perm = await LN.requestPermissions();
+    if(perm.display !== 'granted'){
+      lines.push('✗ إذن التنبيهات مقفول — افتح الإعدادات ← التطبيقات ← مواقيت الصلاة ← التنبيهات وفعّلها.'); show(); return;
+    }
+    lines.push('✓ إذن التنبيهات مفعّل');
+  }catch(e){ lines.push('✗ خطأ في الإذن: ' + e.message); show(); return; }
+  try{
+    if(LN.checkExactNotificationSetting){
+      const ex = await LN.checkExactNotificationSetting();
+      if(ex.exact_alarm === 'granted') lines.push('✓ التنبيه في الوقت بالضبط مفعّل');
+      else lines.push('⚠ "المنبهات والتذكيرات" مقفولة — التنبيه ممكن يتأخر. فعّلها من الإعدادات ← التطبيقات ← مواقيت الصلاة.');
+    }
+  }catch(e){ /* ignore */ }
+  try{
+    await LN.createChannel({ id: NATIVE_EXTRA_CHANNEL, name: 'تذكيرات إضافية', description: 'الأذكار، النوم، منتصف الليل، الصيام',
+      importance: 4, visibility: 1, vibration: true });
+    await LN.schedule({ notifications: [{ id: 99999, title: 'تجربة مواقيت', body: 'التنبيهات شغالة ✓',
+      channelId: NATIVE_EXTRA_CHANNEL, schedule: { at: new Date(Date.now() + 15000), allowWhileIdle: true } }] });
+    lines.push('✓ تم جدولة تنبيه تجربة بعد ١٥ ثانية — سكّر التطبيق واستنى.');
+  }catch(e){ lines.push('✗ ما قدرش يجدول التنبيه: ' + e.message); }
+  try{
+    await scheduleNativePrayers();
+    const pending = await LN.getPending();
+    const ours = (pending.notifications || []).filter(n => n.id >= NATIVE_NOTIF_BASE_ID);
+    const bed = ours.filter(n => n.id >= NATIVE_EXTRA_BASE_ID && (n.id - NATIVE_EXTRA_BASE_ID) % 10 === 0);
+    lines.push(`• التنبيهات المجدولة: ${ours.length}` + (bed.length ? ` (منها وقت النوم: ${bed.length})` : ''));
+    if(!state.coords) lines.push('⚠ الموقع ما تحددش بعد — المواقيت ما تحملتش.');
+    if(!ours.length) lines.push('⚠ ما فيش تنبيهات مجدولة — تأكد إن الجرس ذهبي جنب الصلاة أو وقت النوم.');
+  }catch(e){ lines.push('✗ خطأ في الجدولة: ' + e.message); }
+  show();
+}
+document.getElementById('notifTestBtn').addEventListener('click', ()=>{ runNotificationTest(); });
 
 document.addEventListener('visibilitychange', ()=>{
   if(document.visibilityState === 'visible') scheduleNativePrayersSoon();
