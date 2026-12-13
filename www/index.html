@@ -1020,6 +1020,24 @@
   .tab-btn.extra{order:1;} #tabMoreBtn{order:2;}
   .tabs.collapsed .tab-btn.extra{display:none;}
   .tabs:not(.collapsed) #tabMoreBtn .more-label-closed,.tabs.collapsed #tabMoreBtn .more-label-open{display:none;}
+
+  /* zakat calculator */
+  .zk-card{display:flex;flex-direction:column;gap:12px;margin-bottom:14px;}
+  .zk-field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);flex:1;min-width:0;}
+  .zk-row{display:flex;gap:10px;}
+  .zk-row .zk-field:last-child{flex:0 0 96px;}
+  .zk-input{width:100%;min-height:46px;background:var(--night);border:1px solid rgba(244,238,221,0.15);border-radius:12px;color:var(--cream);font-family:'Tajawal',sans-serif;font-size:17px;padding:8px 12px;}
+  .zk-input:focus{outline:2px solid var(--gold-2);outline-offset:1px;border-color:transparent;}
+  .zk-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:var(--night);border-radius:14px;padding:4px;}
+  .zk-seg-btn{min-height:42px;border:0;border-radius:11px;background:transparent;color:var(--cream);font-family:'Tajawal',sans-serif;font-size:14px;cursor:pointer;}
+  .zk-seg-btn.on{background:var(--gold-2);color:#1A1206;font-weight:700;}
+  .zk-result{background:var(--blue);border-radius:22px;padding:18px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px;}
+  .zk-result .zk-big{font-family:'El Messiri',serif;font-size:30px;color:#fff;line-height:1.25;}
+  .zk-result .zk-line{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#C9D6FF;}
+  .zk-result .zk-line b{color:#fff;font-weight:700;}
+  .zk-result .zk-pill{align-self:flex-start;background:var(--gold-2);color:#1A1206;font-weight:700;font-size:14px;padding:6px 12px;border-radius:14px;}
+  .zk-result .zk-warn{color:#FFE2C4;font-size:14px;line-height:1.7;}
+  .zk-note{font-size:12.5px;color:var(--muted);line-height:1.8;margin:4px 2px 0;}
 </style>
 </head>
 <body>
@@ -1116,6 +1134,10 @@
     <button class="tab-btn extra" id="tabNamesBtn">
       <svg viewBox="0 0 24 24" fill="none"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6L12 2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
       أسماء الله الحسنى
+    </button>
+    <button class="tab-btn extra" id="tabZakatBtn">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="2.5" stroke="currentColor" stroke-width="1.4"/><path d="M8 7h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      حاسبة الزكاة
     </button>
     <button class="tab-btn" id="tabMoreBtn" type="button" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
@@ -1414,6 +1436,44 @@
     <div id="mosquesList">
       <div class="status" id="mosquesStatus">دوس "تحديث القائمة" باش نجيب أقرب المساجد لموقعك</div>
     </div>
+  </div>
+
+  <div id="viewZakat" style="display:none">
+    <div class="mutun-header">
+      <div class="mutun-title">حاسبة زكاة المال</div>
+      <div class="mutun-sub">اكتب أموالك اللي مرّ عليها حول هجري كامل (سنة هجرية)</div>
+    </div>
+
+    <div class="night-card zk-card">
+      <div class="night-title">سعر الذهب والفضة اليوم</div>
+      <label class="zk-field"><span>سعر غرام الذهب عيار ٢٤ (د.ل)</span><input class="zk-input" id="zkGoldPrice" inputmode="decimal" placeholder="مثلاً 450"></label>
+      <label class="zk-field"><span>سعر غرام الفضة (د.ل) — اختياري</span><input class="zk-input" id="zkSilverPrice" inputmode="decimal" placeholder="مثلاً 5"></label>
+      <div class="zk-field"><span>النصاب حسب</span>
+        <div class="zk-seg" role="radiogroup" aria-label="النصاب حسب">
+          <button type="button" class="zk-seg-btn on" data-basis="gold" role="radio" aria-checked="true">الذهب (٨٥ غ)</button>
+          <button type="button" class="zk-seg-btn" data-basis="silver" role="radio" aria-checked="false">الفضة (٥٩٥ غ)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="night-card zk-card">
+      <div class="night-title">أموالك</div>
+      <label class="zk-field"><span>النقود (كاش وفي المصرف)</span><input class="zk-input" id="zkCash" inputmode="decimal" placeholder="0"></label>
+      <div class="zk-row">
+        <label class="zk-field"><span>الذهب (غرام)</span><input class="zk-input" id="zkGoldGrams" inputmode="decimal" placeholder="0"></label>
+        <label class="zk-field"><span>العيار</span>
+          <select class="zk-input" id="zkGoldKarat"><option value="24">٢٤</option><option value="21" selected>٢١</option><option value="18">١٨</option></select>
+        </label>
+      </div>
+      <label class="zk-field"><span>الفضة (غرام)</span><input class="zk-input" id="zkSilverGrams" inputmode="decimal" placeholder="0"></label>
+      <label class="zk-field"><span>بضاعة التجارة (قيمتها بسعر البيع)</span><input class="zk-input" id="zkTrade" inputmode="decimal" placeholder="0"></label>
+      <label class="zk-field"><span>ديون لك عند ناس وترجى (متوقع ترجع)</span><input class="zk-input" id="zkOwedToYou" inputmode="decimal" placeholder="0"></label>
+      <label class="zk-field"><span>ديون عليك لازم تدفعها الآن (تنقص)</span><input class="zk-input" id="zkDebts" inputmode="decimal" placeholder="0"></label>
+    </div>
+
+    <div class="zk-result" id="zkResult" aria-live="polite"></div>
+
+    <p class="zk-note">نسبة الزكاة ٢٫٥٪ (ربع العُشر) من المال إذا بلغ النصاب وحال عليه الحول. ذهب الزينة المستعمل فيه خلاف بين العلماء؛ إذا عندك سؤال في حالة خاصة راجع أهل العلم.</p>
   </div>
 
   <div class="foot">المواقيت محسوبة تلقائياً حسب موقعك — راجع مسجدك المحلي للتأكد</div>
@@ -2501,6 +2561,7 @@ const tabBooksBtn = document.getElementById('tabBooksBtn');
 const tabQuranAudioBtn = document.getElementById('tabQuranAudioBtn');
 const tabCalendarBtn = document.getElementById('tabCalendarBtn');
 const tabMosquesBtn = document.getElementById('tabMosquesBtn');
+const tabZakatBtn = document.getElementById('tabZakatBtn');
 const viewTimes = document.getElementById('viewTimes');
 const viewQibla = document.getElementById('viewQibla');
 const viewQuran = document.getElementById('viewQuran');
@@ -2511,6 +2572,7 @@ const viewBooks = document.getElementById('viewBooks');
 const viewQuranAudio = document.getElementById('viewQuranAudio');
 const viewCalendar = document.getElementById('viewCalendar');
 const viewMosques = document.getElementById('viewMosques');
+const viewZakat = document.getElementById('viewZakat');
 
 function setTab(name){
   tabTimesBtn.classList.toggle('active', name==='times');
@@ -2523,6 +2585,7 @@ function setTab(name){
   tabQuranAudioBtn.classList.toggle('active', name==='quranaudio');
   tabCalendarBtn.classList.toggle('active', name==='calendar');
   tabMosquesBtn.classList.toggle('active', name==='mosques');
+  tabZakatBtn.classList.toggle('active', name==='zakat');
   viewTimes.style.display = name==='times' ? '' : 'none';
   viewQibla.style.display = name==='qibla' ? '' : 'none';
   viewQuran.style.display = name==='quran' ? '' : 'none';
@@ -2533,6 +2596,8 @@ function setTab(name){
   viewQuranAudio.style.display = name==='quranaudio' ? '' : 'none';
   viewCalendar.style.display = name==='calendar' ? '' : 'none';
   viewMosques.style.display = name==='mosques' ? '' : 'none';
+  viewZakat.style.display = name==='zakat' ? '' : 'none';
+  if(name==='zakat') renderZakat();
   if(name==='quran') loadQuranData();
   if(name==='azkar') loadAzkarCategories();
   if(name==='mutun') loadMutunData();
@@ -2551,6 +2616,92 @@ tabBooksBtn.addEventListener('click', ()=> setTab('books'));
 tabQuranAudioBtn.addEventListener('click', ()=> setTab('quranaudio'));
 tabCalendarBtn.addEventListener('click', ()=> setTab('calendar'));
 tabMosquesBtn.addEventListener('click', ()=> setTab('mosques'));
+tabZakatBtn.addEventListener('click', ()=> setTab('zakat'));
+
+// ---- Zakat calculator ----
+// Nisab: 85 g of pure (24k) gold or 595 g of silver. Rate: 2.5% of zakatable wealth.
+const ZK_GOLD_NISAB_G = 85, ZK_SILVER_NISAB_G = 595, ZK_RATE = 0.025;
+const ZK_FIELDS = ['zkGoldPrice','zkSilverPrice','zkCash','zkGoldGrams','zkGoldKarat','zkSilverGrams','zkTrade','zkOwedToYou','zkDebts'];
+let zkBasis = 'gold';
+
+function zkNum(id){
+  const el = document.getElementById(id);
+  const raw = String(el.value || '')
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/[٫,]/g, '.').replace(/[^0-9.]/g, '');
+  const n = parseFloat(raw);
+  return isFinite(n) && n > 0 ? n : 0;
+}
+function zkMoney(n){
+  return n.toLocaleString('ar-LY', { maximumFractionDigits: 2 }) + ' د.ل';
+}
+function zkSave(){
+  try{
+    const data = { basis: zkBasis };
+    ZK_FIELDS.forEach(id => data[id] = document.getElementById(id).value);
+    localStorage.setItem('zakatCalc', JSON.stringify(data));
+  }catch(e){ /* ignore */ }
+}
+function zkLoad(){
+  try{
+    const data = JSON.parse(localStorage.getItem('zakatCalc') || 'null');
+    if(!data) return;
+    ZK_FIELDS.forEach(id => { if(data[id] != null) document.getElementById(id).value = data[id]; });
+    if(data.basis === 'silver' || data.basis === 'gold') zkBasis = data.basis;
+  }catch(e){ /* ignore */ }
+}
+
+function renderZakat(){
+  const out = document.getElementById('zkResult');
+  document.querySelectorAll('.zk-seg-btn').forEach(b => {
+    const on = b.dataset.basis === zkBasis;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+
+  const goldPrice = zkNum('zkGoldPrice');
+  const silverPrice = zkNum('zkSilverPrice');
+  const karat = Number(document.getElementById('zkGoldKarat').value) || 24;
+  const goldGrams = zkNum('zkGoldGrams');
+  const silverGrams = zkNum('zkSilverGrams');
+
+  const missing = [];
+  if(goldGrams > 0 && !goldPrice) missing.push('سعر غرام الذهب');
+  if(silverGrams > 0 && !silverPrice) missing.push('سعر غرام الفضة');
+  if(zkBasis === 'gold' && !goldPrice && !missing.includes('سعر غرام الذهب')) missing.push('سعر غرام الذهب');
+  if(zkBasis === 'silver' && !silverPrice && !missing.includes('سعر غرام الفضة')) missing.push('سعر غرام الفضة');
+
+  const goldValue = goldGrams * (karat / 24) * goldPrice;
+  const silverValue = silverGrams * silverPrice;
+  const assets = zkNum('zkCash') + goldValue + silverValue + zkNum('zkTrade') + zkNum('zkOwedToYou');
+  const net = Math.max(0, assets - zkNum('zkDebts'));
+  const nisab = zkBasis === 'gold' ? ZK_GOLD_NISAB_G * goldPrice : ZK_SILVER_NISAB_G * silverPrice;
+
+  if(missing.length){
+    out.innerHTML = `<div class="zk-big">—</div><div class="zk-warn">اكتب ${missing.join(' و')} باش نحسبوا النصاب.</div>`;
+    return;
+  }
+  const reached = net >= nisab && net > 0;
+  const zakat = reached ? net * ZK_RATE : 0;
+  out.innerHTML = `
+    <span style="color:#C9D6FF;font-size:14px">الزكاة الواجبة</span>
+    <div class="zk-big">${zkMoney(zakat)}</div>
+    ${reached ? '<span class="zk-pill">بلغ مالك النصاب</span>' : '<span class="zk-warn">ما بلغش مالك النصاب، ما عليك زكاة في هذا المال.</span>'}
+    <div class="zk-line"><span>مجموع أموالك بعد الديون</span><b>${zkMoney(net)}</b></div>
+    <div class="zk-line"><span>النصاب (${zkBasis === 'gold' ? '٨٥ غ ذهب' : '٥٩٥ غ فضة'})</span><b>${zkMoney(nisab)}</b></div>
+    ${goldGrams ? `<div class="zk-line"><span>قيمة ذهبك</span><b>${zkMoney(goldValue)}</b></div>` : ''}`;
+}
+
+zkLoad();
+ZK_FIELDS.forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', () => { renderZakat(); zkSave(); });
+  el.addEventListener('change', () => { renderZakat(); zkSave(); });
+});
+document.querySelectorAll('.zk-seg-btn').forEach(b => b.addEventListener('click', () => {
+  zkBasis = b.dataset.basis; renderZakat(); zkSave();
+}));
+renderZakat();
 
 // ---- Quran reader (Qaloon narration) ----
 const SURAH_NAMES = [
