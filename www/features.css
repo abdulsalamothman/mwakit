@@ -1,0 +1,82 @@
+/* Mwaqit — styles for the extra sections and light mode */
+
+.ft-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+.ft-search{display:block;margin-bottom:14px;}
+
+/* Names of Allah */
+.ft-names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.ft-name{position:relative;background:var(--night-2);border-radius:18px;padding:16px 12px 14px;text-align:center;}
+.ft-name-num{position:absolute;top:8px;inset-inline-start:10px;font-size:11px;color:var(--muted);}
+.ft-name-ar{font-family:'El Messiri','Amiri',serif;font-size:24px;font-weight:700;color:var(--gold-2);line-height:1.4;}
+.ft-name-mean{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:4px;}
+
+/* chips */
+.ft-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px;}
+.ft-chip{min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid rgba(244,238,221,0.15);background:var(--night-2);color:var(--cream);font-family:'Tajawal',sans-serif;font-size:14px;cursor:pointer;}
+.ft-chip.on{background:var(--gold-2);border-color:var(--gold-2);color:#1A1206;font-weight:700;}
+.ft-chips-sm{margin:0;justify-content:flex-start;}
+.ft-row-btns{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0;}
+
+/* Tasbih */
+.ft-tasbih-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:min(78vw,280px);aspect-ratio:1;margin:6px auto 0;border-radius:50%;border:0;cursor:pointer;
+  background:var(--blue);color:#fff;box-shadow:0 0 0 10px rgba(30,58,138,0.25),0 16px 40px rgba(0,0,0,0.3);font-family:'Tajawal',sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;}
+.ft-tasbih-btn:active{transform:scale(0.97);}
+.ft-tb-dhikr{font-family:'El Messiri',serif;font-size:20px;color:#C9D6FF;}
+.ft-tb-count{font-size:64px;font-weight:700;line-height:1;color:#fff;font-variant-numeric:tabular-nums;}
+.ft-tb-target{font-size:14px;color:var(--gold-2);font-weight:700;}
+.ft-totals .night-row{padding:9px 0;}
+
+/* Ramadan table */
+.ft-table-wrap{overflow-x:auto;background:var(--night-2);border-radius:20px;padding:6px;margin-bottom:10px;}
+.ft-table{width:100%;border-collapse:collapse;font-size:13.5px;text-align:center;font-variant-numeric:tabular-nums;}
+.ft-table th{color:var(--muted);font-weight:500;padding:10px 4px;font-size:12.5px;}
+.ft-table td{padding:9px 4px;border-top:1px solid rgba(244,238,221,0.06);color:var(--cream);}
+.ft-table td small{color:var(--muted);}
+.ft-table tr.today td{background:var(--gold-2);color:#1A1206;}
+.ft-table tr.today td small{color:#1A1206;}
+.ft-table tr.today td:first-child{border-radius:0 12px 12px 0;}
+.ft-table tr.today td:last-child{border-radius:12px 0 0 12px;}
+
+/* Qada */
+.ft-stepper{display:flex;align-items:center;gap:10px;}
+.ft-step{width:44px;height:44px;border-radius:14px;border:0;background:var(--tile);color:var(--gold-2);font-size:24px;font-weight:700;cursor:pointer;line-height:1;}
+.ft-step-val{min-width:44px;text-align:center;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;}
+
+/* header: title on its own line, the buttons in a row under it */
+.top{flex-wrap:wrap;gap:12px;}
+.top .brand{flex:1 1 100%;min-width:0;}
+.top .brand > div:last-child{min-width:0;}
+.brand h1{white-space:nowrap;}
+.top .subline{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.top > div:last-child{width:100%;gap:8px !important;}
+.top > div:last-child #locBtn{margin-inline-start:auto;}
+
+/* ================= Light mode (design B) ================= */
+body.light{
+  --night:#F6F4EE; --night-2:#FFFFFF; --cream:#13203A; --muted:#5B6683; --tile:#EEF2FB; --teal-2:#1E3A8A;
+  background:var(--night); color:var(--cream);
+}
+body.light::before{opacity:0.06;}
+body.light .brand h1{color:#13203A;}
+body.light .night-title,body.light .mutun-title,body.light .achv-value,body.light .ft-name-ar{color:#B4521A;}
+body.light .loc-btn{background:#fff;border-color:#DDE3F0;color:#13203A;}
+body.light .night-card,body.light .list,body.light .achv-item,body.light .tab-btn,body.light .ft-name,body.light .ft-table-wrap,body.light .adhan-voice-box{border:1px solid #E7EAF2;box-shadow:none;}
+body.light .tab-btn{color:#13203A;}
+body.light .tab-btn.active{color:#13203A;border-color:var(--gold-2);}
+body.light .tab-btn:not(.active):hover{background:#EEF2FB;}
+body.light .tab-btn svg{color:#1E3A8A;}
+body.light .row.past .name-ar,body.light .row.past .time{color:#7A849F;}
+body.light .row .icon svg{stroke:#1E3A8A;}
+body.light .bell-btn{border-color:#DDE3F0;}
+body.light .bell-btn svg{stroke:#5B6683;}
+body.light .bell-btn.on svg{stroke:#1E3A8A;}
+body.light .bell-btn.on{background:#EEF2FB;}
+body.light .check-btn{border-color:#C3CADB;}
+body.light .zk-input,body.light .adhan-voice-select,body.light .offset-select,body.light select,body.light input{background:#F6F4EE;border-color:#DDE3F0;color:#13203A;}
+body.light .zk-seg{background:#F1F3F8;}
+body.light .ft-chip{border-color:#DDE3F0;}
+body.light .ft-table td{border-top-color:#EEF0F5;}
+body.light .ft-step{color:#1E3A8A;}
+body.light .night-row + .night-row{border-top-color:#EEF0F5;}
+body.light .enable-banner{background:#FFF4EA;border-color:#F4C9A3;color:#13203A;}
+body.light .status{color:#5B6683;}

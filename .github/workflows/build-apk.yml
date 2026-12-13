@@ -38,7 +38,10 @@ jobs:
       - name: Add adhan sound for notifications
         run: |
           mkdir -p android/app/src/main/res/raw
-          curl -fL --retry 3 -o android/app/src/main/res/raw/adhan.mp3 https://cdn.aladhan.com/audio/adhans/a9.mp3
+          for v in a9 a7 a4 a1 a2; do
+            curl -fL --retry 3 -o android/app/src/main/res/raw/adhan_$v.mp3 https://cdn.aladhan.com/audio/adhans/$v.mp3
+          done
+          curl -fL --retry 3 -o android/app/src/main/res/raw/adhan_a11.mp3 https://cdn.aladhan.com/audio/adhans/a11-mansour-al-zahrani.mp3
           ls -la android/app/src/main/res/raw/
 
       - name: Allow exact-time prayer notifications
