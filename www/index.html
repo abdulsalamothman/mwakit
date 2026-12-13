@@ -1128,7 +1128,7 @@
   </div>
 
   <div class="enable-banner" id="enableBanner">
-    <span>فعّل التنبيهات باش يشتغل الأذان تلقائياً وقت الصلاة (لازم الصفحة تبقى مفتوحة)</span>
+    <span>فعّل التنبيهات باش يشتغل الأذان تلقائياً وقت الصلاة</span>
     <button id="enableRemindersBtn">تفعيل</button>
   </div>
 
@@ -1562,6 +1562,7 @@ function loadExtraReminders(){
 }
 function saveExtraReminders(){
   try{ localStorage.setItem('extraReminders', JSON.stringify(extraReminders)); }catch(e){ /* ignore */ }
+  scheduleNativePrayersSoon();
 }
 
 function loadReminders(){
@@ -1769,9 +1770,10 @@ function setupExtraBell(btnId, key){
   const btn = document.getElementById(btnId);
   btn.innerHTML = bellIcon();
   if(extraReminders[key].enabled) btn.classList.add('on');
-  btn.addEventListener('click', ()=>{
+  btn.addEventListener('click', async ()=>{
     extraReminders[key].enabled = !extraReminders[key].enabled;
     btn.classList.toggle('on', extraReminders[key].enabled);
+    if(extraReminders[key].enabled) await requestNativeNotificationAccess();
     saveExtraReminders();
   });
 }
@@ -2052,6 +2054,8 @@ const NATIVE_NOTIF_BASE_ID = 100000;   // ids we own: 100000 + day*10 + prayer i
 const NATIVE_DAYS_AHEAD = 14;
 const NATIVE_CHANNEL = 'prayer-times';        // reminders before/after the adhan: normal sound
 const NATIVE_ADHAN_CHANNEL = 'prayer-adhan'; // at the adhan time: plays the adhan (res/raw/adhan.mp3)
+const NATIVE_EXTRA_CHANNEL = 'extra-reminders'; // adhkar, bedtime, midnight, fasting
+const NATIVE_EXTRA_BASE_ID = 200000;          // 200000 + day*10 + slot
 
 function nativeNotifications(){
   const C = window.Capacitor;
@@ -2107,7 +2111,9 @@ async function scheduleNativePrayers(){
     if(ours.length) await LN.cancel({ notifications: ours.map(n => ({ id: n.id })) });
   }catch(e){ /* ignore */ }
 
-  if(!remindersEnabled || !MAIN_KEYS.some(k => reminders[k] && reminders[k].enabled)) return;
+  const wantPrayers = remindersEnabled && MAIN_KEYS.some(k => reminders[k] && reminders[k].enabled);
+  const wantExtras = Object.keys(extraReminders).some(k => extraReminders[k] && extraReminders[k].enabled);
+  if(!wantPrayers && !wantExtras) return;
   try{
     const perm = await LN.checkPermissions();
     if(perm.display !== 'granted') return;
@@ -2117,6 +2123,8 @@ async function scheduleNativePrayers(){
     await LN.createChannel({ id: NATIVE_ADHAN_CHANNEL, name: 'الأذان', description: 'الأذان عند دخول وقت الصلاة',
       importance: 5, visibility: 1, vibration: true, sound: 'adhan.mp3' });
     await LN.createChannel({ id: NATIVE_CHANNEL, name: 'تذكير قبل وبعد الصلاة', description: 'تذكير قبل الأذان أو بعده',
+      importance: 4, visibility: 1, vibration: true });
+    await LN.createChannel({ id: NATIVE_EXTRA_CHANNEL, name: 'تذكيرات إضافية', description: 'الأذكار، النوم، منتصف الليل، الصيام',
       importance: 4, visibility: 1, vibration: true });
   }catch(e){ /* ignore */ }
 
@@ -2137,7 +2145,7 @@ async function scheduleNativePrayers(){
     const dayDate = new Date(yyyy, mm-1, dd);
     const dayIndex = Math.round((dayDate - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
     if(dayIndex < 0 || dayIndex >= NATIVE_DAYS_AHEAD) return;
-    MAIN_KEYS.forEach((k, pi) => {
+    if(wantPrayers) MAIN_KEYS.forEach((k, pi) => {
       const r = reminders[k];
       if(!r || !r.enabled || !day.timings[k]) return;
       const [h, min] = day.timings[k].split(' ')[0].split(':').map(Number);
@@ -2154,6 +2162,54 @@ async function scheduleNativePrayers(){
       });
     });
   });
+  // ---- extra reminders (same texts as in the app) ----
+  if(wantExtras){
+    const byDate = {};
+    days.forEach(day => { byDate[day.date.gregorian.date] = day; });
+    const key = d => `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
+    const hm = t => t.split(' ')[0].split(':').map(Number);
+    const add = (dayIndex, slot, at, title, body) => {
+      if(at <= now) return;
+      list.push({ id: NATIVE_EXTRA_BASE_ID + dayIndex*10 + slot, title, body,
+        channelId: NATIVE_EXTRA_CHANNEL, schedule: { at, allowWhileIdle: true } });
+    };
+    for(let i = 0; i < NATIVE_DAYS_AHEAD; i++){
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+      const y = d.getFullYear(), mo = d.getMonth(), da = d.getDate();
+      const day = byDate[key(d)];
+      const next = byDate[key(new Date(y, mo, da + 1))];
+      if(extraReminders.bedtime.enabled && extraReminders.bedtime.time){
+        const [bh, bm] = extraReminders.bedtime.time.split(':').map(Number);
+        add(i, 0, new Date(y, mo, da, bh, bm), 'وقت النوم', 'حان وقت النوم — بكّر بالنية على قيام الليل.');
+      }
+      if(extraReminders.monThuFasting.enabled && (d.getDay() === 0 || d.getDay() === 3)){
+        const nextDay = d.getDay() === 0 ? 'الاثنين' : 'الخميس';
+        add(i, 1, new Date(y, mo, da, 21, 0), 'تذكير الصيام', `غداً يوم ${nextDay} — لا تنسَ نية صيام السنة المؤكدة قبل الفجر.`);
+      }
+      if(!day) continue;
+      if(extraReminders.morningAdhkar.enabled){
+        const [h, m] = hm(day.timings.Fajr);
+        add(i, 2, new Date(y, mo, da, h, m), 'أذكار الصباح', 'حان وقت أذكار الصباح.');
+      }
+      if(extraReminders.eveningAdhkar.enabled){
+        const [h, m] = hm(day.timings.Asr);
+        add(i, 3, new Date(y, mo, da, h, m), 'أذكار المساء', 'حان وقت أذكار المساء.');
+      }
+      if(extraReminders.whiteDays.enabled && [13,14,15].includes(Number(day.date.hijri.day))){
+        const [h, m] = hm(day.timings.Fajr);
+        add(i, 4, new Date(y, mo, da, h, m + 30), 'الأيام البيض', 'اليوم من الأيام البيض — لا تنسَ صيامه إن استطعت.');
+      }
+      if(extraReminders.midnight.enabled && next){
+        const [mh, mm] = hm(day.timings.Maghrib);
+        const [fh, fm] = hm(next.timings.Fajr);
+        const maghrib = new Date(y, mo, da, mh, mm);
+        const fajr = new Date(y, mo, da + 1, fh, fm);
+        add(i, 5, new Date(Math.round((maghrib.getTime() + fajr.getTime()) / 2 / 60000) * 60000),
+          'منتصف الليل', 'حان وقت منتصف الليل — وقت جيد لصلاة الوتر والدعاء.');
+      }
+    }
+  }
+
   if(list.length) await LN.schedule({ notifications: list });
 }
 
