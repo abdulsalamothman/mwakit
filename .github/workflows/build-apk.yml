@@ -35,6 +35,26 @@ jobs:
       - name: Use Mwaqit app icons
         run: cp -r resources/android/. android/app/src/main/res/
 
+      - name: Add home screen widget
+        run: |
+          cp resources/java/NextPrayerWidget.java android/app/src/main/java/com/mawaqit/app/
+          python3 - <<'PY'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p, encoding='utf-8').read()
+          receiver = '''
+                  <receiver android:name=".NextPrayerWidget" android:exported="false" android:label="مواقيت — الصلاة القادمة">
+                      <intent-filter>
+                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                      </intent-filter>
+                      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_next_prayer_info" />
+                  </receiver>
+              </application>'''
+          assert s.count('</application>') == 1
+          s = s.replace('</application>', receiver, 1)
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+          grep -n "NextPrayerWidget" android/app/src/main/AndroidManifest.xml
+
       - name: Add adhan sound for notifications
         run: |
           mkdir -p android/app/src/main/res/raw
