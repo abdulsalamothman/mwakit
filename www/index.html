@@ -66,6 +66,8 @@
     box-shadow:0 4px 14px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.04);
   }
   .brand svg{width:24px;height:24px;flex-shrink:0;}
+  .brand .brand-icon:has(.mw-mark){background:#1E3A8A;border-color:rgba(255,255,255,0.12);}
+  .brand svg.mw-mark{width:32px;height:19px;}
   .brand h1{font-family:'Amiri', serif;font-weight:700;font-size:25px;margin:0;color:var(--gold-2);letter-spacing:.2px;}
   .loc-btn{
     background:rgba(244,238,221,0.06);
@@ -987,10 +989,10 @@
   <div class="top">
     <div class="brand">
       <div class="brand-icon">
-      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 2C9 5 7 8.5 7 12a5 5 0 0 0 10 0c0-3.5-2-7-5-10z" stroke="#e6c25f" stroke-width="1.4" stroke-linejoin="round"/>
-        <path d="M12 12v9" stroke="#e6c25f" stroke-width="1.4" stroke-linecap="round"/>
-        <path d="M8.5 21h7" stroke="#e6c25f" stroke-width="1.4" stroke-linecap="round"/>
+      <svg class="mw-mark" viewBox="0 60 220 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <mask id="mwMarkMask" maskUnits="userSpaceOnUse" x="0" y="0" width="220" height="220"><rect width="220" height="220" fill="#fff"/><circle cx="34.8" cy="142.6" r="19" fill="#000"/><circle cx="64.1" cy="104.5" r="19" fill="#000"/><circle cx="110" cy="90" r="26" fill="#000"/><circle cx="155.9" cy="104.5" r="19" fill="#000"/><circle cx="185.2" cy="142.6" r="19" fill="#000"/></mask>
+        <g mask="url(#mwMarkMask)"><path d="M30 170 A80 80 0 0 1 190 170" stroke="#fff" stroke-width="10" fill="none"/><path d="M14 170 H206" stroke="#fff" stroke-width="16" stroke-linecap="round"/></g>
+        <circle cx="34.8" cy="142.6" r="13" fill="#fff"/><circle cx="64.1" cy="104.5" r="13" fill="#fff"/><circle cx="110" cy="90" r="20" fill="#F4A261"/><circle cx="155.9" cy="104.5" r="13" fill="#fff"/><circle cx="185.2" cy="142.6" r="13" fill="#fff"/>
       </svg>
       </div>
       <h1>مواقيت الصلاة</h1>
