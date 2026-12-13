@@ -2050,7 +2050,8 @@ async function loadFor(lat, lon, label){
 // scheduled; they are rescheduled whenever the app opens or a reminder setting changes.
 const NATIVE_NOTIF_BASE_ID = 100000;   // ids we own: 100000 + day*10 + prayer index
 const NATIVE_DAYS_AHEAD = 14;
-const NATIVE_CHANNEL = 'prayer-times';
+const NATIVE_CHANNEL = 'prayer-times';        // reminders before/after the adhan: normal sound
+const NATIVE_ADHAN_CHANNEL = 'prayer-adhan'; // at the adhan time: plays the adhan (res/raw/adhan.mp3)
 
 function nativeNotifications(){
   const C = window.Capacitor;
@@ -2113,8 +2114,10 @@ async function scheduleNativePrayers(){
   }catch(e){ return; }
 
   try{
-    await LN.createChannel({ id: NATIVE_CHANNEL, name: 'مواقيت الصلاة', description: 'تنبيه عند دخول وقت الصلاة',
-      importance: 5, visibility: 1, vibration: true });
+    await LN.createChannel({ id: NATIVE_ADHAN_CHANNEL, name: 'الأذان', description: 'الأذان عند دخول وقت الصلاة',
+      importance: 5, visibility: 1, vibration: true, sound: 'adhan.mp3' });
+    await LN.createChannel({ id: NATIVE_CHANNEL, name: 'تذكير قبل وبعد الصلاة', description: 'تذكير قبل الأذان أو بعده',
+      importance: 4, visibility: 1, vibration: true });
   }catch(e){ /* ignore */ }
 
   const { lat, lon } = state.coords;
@@ -2146,7 +2149,7 @@ async function scheduleNativePrayers(){
         id: NATIVE_NOTIF_BASE_ID + dayIndex*10 + pi,
         title: t.title,
         body: t.body,
-        channelId: NATIVE_CHANNEL,
+        channelId: (r.offset || 0) === 0 ? NATIVE_ADHAN_CHANNEL : NATIVE_CHANNEL,
         schedule: { at, allowWhileIdle: true }
       });
     });

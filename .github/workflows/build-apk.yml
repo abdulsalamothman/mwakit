@@ -35,6 +35,12 @@ jobs:
       - name: Use Mwaqit app icons
         run: cp -r resources/android/. android/app/src/main/res/
 
+      - name: Add adhan sound for notifications
+        run: |
+          mkdir -p android/app/src/main/res/raw
+          curl -fL --retry 3 -o android/app/src/main/res/raw/adhan.mp3 https://cdn.aladhan.com/audio/adhans/a9.mp3
+          ls -la android/app/src/main/res/raw/
+
       - name: Allow exact-time prayer notifications
         run: sed -i 's#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
 
