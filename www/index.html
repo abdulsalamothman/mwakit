@@ -3442,6 +3442,41 @@ const SCHOLARS = [
       {id:585555, title:'شرح الأربعين النووية 030 - الحديث السابع والثلاثون'}
     ]
   },
+  {key:'al-qusayyir', name:'عبدالله بن صالح القصيّر', desc:'عقيدة وفقه وخطب ودروس رمضان — من شبكة الألوكة', available:true, count:'31 درس', platform:'alukah',
+    lectures:[
+      {id:11443, title:'المسائل العقدية في قوله تعالى (وأن هذا صراطي مستقيما فاتبعوه)'},
+      {id:11442, title:'من أدب الطالب التحلق حول الشيخ مع التقارب'},
+      {id:11435, title:'التذكرة لكل مسلم بخبر وشأن المسيح ابن مريم'},
+      {id:11337, title:'التذكير والإنذار بصحيح الخبر عن الدجال الأعور'},
+      {id:11336, title:'تلاوة لسورتي الجمعة والغاشية'},
+      {id:11327, title:'احذر قبل أن تأخذ قرضا'},
+      {id:11318, title:'تاريخ المعاهد العلمية ونشأتها'},
+      {id:11317, title:'بيان أهل السنة الحقيقيين، والتنبيه على أنواع مخالفات وضلالات المدعين بأدلة الوحيين'},
+      {id:11298, title:'الصدق في العلم'},
+      {id:11295, title:'حرمة الدماء المعصومة'},
+      {id:11294, title:'الحكمة في الدعاء بلفظ الرب في التنزيل الكريم، مع القنوت'},
+      {id:11284, title:'جسر شيخ الإسلام ابن تيمية رحمه الله'},
+      {id:11238, title:'ختام شهر رمضان - خطبة'},
+      {id:11237, title:'مهمات في ختام شهر رمضان'},
+      {id:11236, title:'مهمات بشأن الصيام والقيام'},
+      {id:11235, title:'فضل تكميل فرائض العبادات بنوافلها وعبادة الصوم والصوم في المحرم'},
+      {id:11234, title:'الحث على الإنفاق والكرم في شهر رمضان'},
+      {id:11231, title:'مكانة الصيام عند الله عز وجل'},
+      {id:11230, title:'للصائم فرحتان (كلمة)'},
+      {id:11229, title:'صاحبة المسلم وحبيبته'},
+      {id:11228, title:'باب الصيام - السحور - مع التنبيه لبعض المفطرات المعاصرة'},
+      {id:11227, title:'الغبطة ببلوغ شهر الرحمة رمضان'},
+      {id:11226, title:'استكثروا من هؤلاء الأربع'},
+      {id:11225, title:'أتاكم شهر القيام فاغتنموه'},
+      {id:9674, title:'إثبات أمية النبي ﷺ صفة من صفاته ومعجزة من معجزاته'},
+      {id:9606, title:'مهمات من أحكام وآداب صلاة الجماعة'},
+      {id:9597, title:'الصلاة خير موضوع'},
+      {id:9385, title:'شرح كتاب فضل الإسلام - المجلس الأول'},
+      {id:9386, title:'شرح كتاب فضل الإسلام - المجلس الثاني'},
+      {id:9387, title:'شرح كتاب فضل الإسلام - المجلس الثالث'},
+      {id:8214, title:'التعليق على شرح السنة للإمام المزني'}
+    ]
+  },
   {key:'saleh-sindi', name:'صالح سندي', desc:'سلسلة مجالس العقيدة', available:true, count:'10 محاضرات', platform:'soundcloud',
     lectures:[
       {url:'https://soundcloud.com/drsalehs/rmacb08g9f2u', title:'مجالس العقيدة (47) اليوم الآخر (1) - مقدمات وأشراط الساعة'},
@@ -3457,6 +3492,12 @@ const SCHOLARS = [
     ]
   },
 ];
+
+function lectureAudioUrl(platform, id){
+  return platform === 'alukah'
+    ? `https://www.alukah.net/Content/Download.aspx?format=mp3&MType=4&FileID=${id}`
+    : `https://audio.islamweb.net/audio/downloadmp3.php?audioid=${id}`;
+}
 
 function scholarIcon(){
   return '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3l6 3v4c0 4.5-2.7 7.7-6 9-3.3-1.3-6-4.5-6-9V6l6-3z" stroke="#F4A261" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.5 12l1.8 1.8L15 10" stroke="#F4A261" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -3505,9 +3546,9 @@ function openScholar(key){
     box.innerHTML = s.lectures.map(l => `
       <div class="lecture-card">
         <div class="lecture-title">${l.title}</div>
-        <audio controls preload="none" src="https://audio.islamweb.net/audio/downloadmp3.php?audioid=${l.id}"></audio>
+        <audio controls preload="none" src="${lectureAudioUrl(s.platform, l.id)}"></audio>
         <div class="lecture-actions">
-          <button class="dl-btn" data-id="${l.id}" data-title="${l.title.replace(/"/g,'&quot;')}" data-scholar="${s.name}">⬇ تنزيل</button>
+          <button class="dl-btn" data-id="${l.id}" data-title="${l.title.replace(/"/g,'&quot;')}" data-scholar="${s.name}" data-platform="${s.platform||''}">⬇ تنزيل</button>
           <span class="dl-status" id="dlstatus-${l.id}"></span>
         </div>
       </div>
@@ -3527,7 +3568,7 @@ document.getElementById('lecturesBackBtn').addEventListener('click', ()=>{
 function startDownload(btn){
   const id = Number(btn.dataset.id);
   const title = btn.dataset.title;
-  const url = `https://audio.islamweb.net/audio/downloadmp3.php?audioid=${id}`;
+  const url = lectureAudioUrl(btn.dataset.platform, id);
 
   const a = document.createElement('a');
   a.href = url;
