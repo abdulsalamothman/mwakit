@@ -725,6 +725,20 @@
   .nazm-s{text-align:right;}
   .nazm-a{text-align:left;padding-right:18px;}
   body.light .nazm-bayt{border-bottom-color:rgba(0,0,0,0.08);}
+  .nazm-audio{background:var(--night-2);border:1px solid rgba(244,162,97,0.25);border-radius:18px;padding:12px;margin-bottom:12px;}
+  .nazm-audio-row{display:flex;align-items:center;gap:12px;}
+  .nazm-play{background:var(--gold);color:#13203A;border:0;border-radius:14px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap;}
+  .nazm-audio-info{font-size:13px;line-height:1.5;}
+  .nazm-audio-info small{color:var(--muted);font-size:11px;}
+  .nazm-frame{position:relative;width:100%;aspect-ratio:16/9;margin-top:10px;border-radius:12px;overflow:hidden;background:#000;}
+  .nazm-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+  .nazm-audio-err{font-size:12px;color:var(--muted);margin-top:8px;}
+  .nazm-audio-err a{color:var(--gold-2);}
+  .nazm-bayt{cursor:pointer;border-radius:10px;transition:background .2s;}
+  .nazm-bayt.playing{background:rgba(244,162,97,0.14);}
+  .nazm-bayt.playing .nazm-s,.nazm-bayt.playing .nazm-a{color:var(--gold-2);}
+  body.light .nazm-audio{background:#FFFFFF;border-color:#E7EAF2;}
+  body.light .nazm-bayt.playing .nazm-s,body.light .nazm-bayt.playing .nazm-a{color:#B5541A;}
   /* mutun menu */
   .mutun-menu-item{
     display:flex;align-items:center;justify-content:space-between;
@@ -3016,14 +3030,108 @@ async function loadAzkarContent(categoryOrShortcut){
 
 // ---- Manzumat al-Qawaid al-Fiqhiyyah (Abd al-Rahman al-Sadi, d. 1376H) — 49 verses ----
 const QAWAID_FIQH_PAGES = [
-"<div class=\"nazm-head\">المقدمة <small>(الأبيات 1–10)</small></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">1</span><span class=\"nazm-s\">الحَمدُ لِلَّهِ العَلِيِّ الأَرفَقِ</span><span class=\"nazm-a\">وَجامِعِ الأَشياءِ وَالمُفَرِّقِ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">2</span><span class=\"nazm-s\">ذي النِّعَمِ الواسِعَةِ الغَزيرَه</span><span class=\"nazm-a\">وَالحِكَمِ الباهِرَةِ الكَثيرَه</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">3</span><span class=\"nazm-s\">ثُمَّ الصَّلاةُ مَع سَلامٍ دائِمِ</span><span class=\"nazm-a\">عَلى الرَّسولِ القُرَشِيِّ الخاتِمِ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">4</span><span class=\"nazm-s\">وَآلِهِ وَصَحبِهِ الأَبرارِ</span><span class=\"nazm-a\">الحائِزي مَراتِبَ الفَخارِ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">5</span><span class=\"nazm-s\">اِعلَم هُديتَ أَنَّ أَفضَلَ المِنَن</span><span class=\"nazm-a\">عِلمٌ يُزيلُ الشَّكَّ عَنكَ وَالدَّرَن</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">6</span><span class=\"nazm-s\">وَيَكشِفُ الحَقَّ لِذي القُلوبِ</span><span class=\"nazm-a\">وَيوصِلُ العَبدَ إِلى المَطلوبِ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">7</span><span class=\"nazm-s\">فَاحرِص عَلى فَهمِكَ لِلقَواعِدِ</span><span class=\"nazm-a\">جامِعَةِ المَسائِلِ الشَّوارِدِ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">8</span><span class=\"nazm-s\">فَتَرتَقي في العِلمِ خَيرَ مُرتَقى</span><span class=\"nazm-a\">وَتَقتَفي سُبُلَ الَّذي قَد وُفِّقا</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">9</span><span class=\"nazm-s\">فَهَذِهِ قَواعِدٌ نَظَمتُها</span><span class=\"nazm-a\">مِن كُتبِ أَهلِ العِلمِ قَد حَصَّلتُها</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">10</span><span class=\"nazm-s\">جَزاهُمُ المَولى عَظيمَ الأَجرِ</span><span class=\"nazm-a\">وَالعَفوَ مَع غُفرانِهِ وَالبِرِّ</span></div>",
-"<div class=\"nazm-head\">النية والمصالح والتيسير <small>(الأبيات 11–17)</small></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">11</span><span class=\"nazm-s\">وَنِيَّةٌ شَرطٌ لِسائِرِ العَمَل</span><span class=\"nazm-a\">بِها الصَّلاحُ وَالفَسادُ لِلعَمَل</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">12</span><span class=\"nazm-s\">الدّينُ مَبنِيٌّ عَلى المَصالِحِ</span><span class=\"nazm-a\">في جَلبِها وَالدَّرءِ لِلقَبائِحِ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">13</span><span class=\"nazm-s\">فَإِن تَزاحَم عَدَدُ المَصالِحِ</span><span class=\"nazm-a\">يُقَدَّمُ الأَعلى مِنَ المَصالِحِ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">14</span><span class=\"nazm-s\">وَضِدُّهُ تَزاحُمُ المَفاسِدِ</span><span class=\"nazm-a\">يُرتَكَبُ الأَدنى مِنَ المَفاسِدِ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">15</span><span class=\"nazm-s\">وَمِن قَواعِدِ الشَّريعَةِ التَّيسيرُ</span><span class=\"nazm-a\">في كُلِّ أَمرٍ نابَهُ تَعسيرُ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">16</span><span class=\"nazm-s\">وَلَيسَ واجِبٌ بِلا اِقتِدارِ</span><span class=\"nazm-a\">وَلا مُحَرَّمٌ مَعَ اِضطِرارِ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">17</span><span class=\"nazm-s\">وَكُلُّ مَحظورٍ مَعَ الضَّرورَه</span><span class=\"nazm-a\">بِقَدرِ ما تَحتاجُهُ الضَّرورَه</span></div>",
-"<div class=\"nazm-head\">اليقين والأصول <small>(الأبيات 18–24)</small></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">18</span><span class=\"nazm-s\">وَتَرجِعُ الأَحكامُ لِليَقينِ</span><span class=\"nazm-a\">فَلا يُزيلُ الشَّكُّ لِليَقينِ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">19</span><span class=\"nazm-s\">وَالأَصلُ في مِياهِنا الطَّهارَه</span><span class=\"nazm-a\">وَالأَرضِ وَالثِّيابِ وَالحِجارَه</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">20</span><span class=\"nazm-s\">وَالأَصلُ في الأَبضاعِ وَاللُّحومِ</span><span class=\"nazm-a\">وَالنَّفسِ وَالأَموالِ لِلمَعصومِ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">21</span><span class=\"nazm-s\">تَحريمُها حَتّى يَجيءَ الحِلُّ</span><span class=\"nazm-a\">فَافهَم هَداكَ اللَّهُ ما يُمَلُّ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">22</span><span class=\"nazm-s\">وَالأَصلُ في عاداتِنا الإِباحَه</span><span class=\"nazm-a\">حَتّى يَجيءَ صارِفُ الإِباحَه</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">23</span><span class=\"nazm-s\">وَلَيسَ مَشروعاً مِنَ الأُمورِ</span><span class=\"nazm-a\">غَيرُ الَّذي في شَرعِنا مَذكورِ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">24</span><span class=\"nazm-s\">وَسائِلُ الأُمورِ كَالمَقاصِدِ</span><span class=\"nazm-a\">وَاحكُم بِهَذا الحُكمِ لِلزَّوائِدِ</span></div>",
-"<div class=\"nazm-head\">الخطأ والتبع والعرف <small>(الأبيات 25–31)</small></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">25</span><span class=\"nazm-s\">وَالخَطَأُ وَالإِكراهُ وَالنِّسيانُ</span><span class=\"nazm-a\">أَسقَطَهُ مَعبودُنا الرَّحمَنُ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">26</span><span class=\"nazm-s\">لَكِن مَعَ الإِتلافِ يَثبُتُ البَدَل</span><span class=\"nazm-a\">وَيَنتَفي التَّأثيمُ عَنهُ وَالزَّلَل</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">27</span><span class=\"nazm-s\">وَمِن مَسائِلِ الأَحكامِ في التَّبَع</span><span class=\"nazm-a\">يَثبُتُ لا إِذا اِستَقَلَّ فَوَقَع</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">28</span><span class=\"nazm-s\">وَالعُرفُ مَعمولٌ بِهِ إِذا وَرَد</span><span class=\"nazm-a\">حُكمٌ مِنَ الشَّرعِ الشَّريفِ لَم يُحَدَّ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">29</span><span class=\"nazm-s\">مُعاجِلُ المَحظورِ قَبلَ آنِهِ</span><span class=\"nazm-a\">قَد باءَ بِالخُسرانِ مَع حِرمانِهِ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">30</span><span class=\"nazm-s\">وَإِن أَتى التَّحريمُ في نَفسِ العَمَل</span><span class=\"nazm-a\">أَو شَرطِهِ فَذو فَسادٍ وَخَلَل</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">31</span><span class=\"nazm-s\">وَمُتلِفُ مُؤذيهِ لَيسَ يَضمَنُ</span><span class=\"nazm-a\">بَعدَ الدِّفاعِ بِالَّتي هِيَ أَحسَنُ</span></div>",
-"<div class=\"nazm-head\">ألفاظ العموم والشروط <small>(الأبيات 32–39)</small></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">32</span><span class=\"nazm-s\">وَأَل تُفيدُ الكُلَّ في العُمومِ</span><span class=\"nazm-a\">في الجَمعِ وَالإِفرادِ كَالعَليمِ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">33</span><span class=\"nazm-s\">وَالنَّكِراتُ في سِياقِ النَّفيِ</span><span class=\"nazm-a\">تُعطي العُمومَ أَو سِياقِ النَّهيِ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">34</span><span class=\"nazm-s\">كَذاكَ مَن وَما تُفيدانِ مَعا</span><span class=\"nazm-a\">كُلَّ العُمومِ يا أُخَيَّ فَاسمَعا</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">35</span><span class=\"nazm-s\">وَمِثلُهُ المُفرَدُ إِذ يُضافُ</span><span class=\"nazm-a\">فَافهَم هُديتَ الرُّشدَ ما يُضافُ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">36</span><span class=\"nazm-s\">وَلا يَتِمُّ الحُكمُ حَتّى تَجتَمِع</span><span class=\"nazm-a\">كُلُّ الشُّروطِ وَالمَوانِعُ تَرتَفِع</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">37</span><span class=\"nazm-s\">وَمَن أَتى بِما عَلَيهِ مِن عَمَل</span><span class=\"nazm-a\">قَدِ اِستَحَقَّ ما لَهُ عَلى العَمَل</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">38</span><span class=\"nazm-s\">وَيُفعَلُ البَعضُ مِنَ الأُمورِ</span><span class=\"nazm-a\">إِن شَقَّ فِعلُ سائِرِ المَأمورِ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">39</span><span class=\"nazm-s\">وَكُلُّ ما نَشَأَ عَنِ المَأذونِ</span><span class=\"nazm-a\">فَذاكَ أَمرٌ لَيسَ بِالمَضمونِ</span></div>",
-"<div class=\"nazm-head\">العلة والشروط والقرعة <small>(الأبيات 40–47)</small></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">40</span><span class=\"nazm-s\">وَكُلُّ حُكمٍ دائِرٌ مَع عِلَّتِه</span><span class=\"nazm-a\">وَهيَ الَّتي قَد أَوجَبَت لِشِرعَتِه</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">41</span><span class=\"nazm-s\">وَكُلُّ شَرطٍ لازِمٌ لِلعاقِدِ</span><span class=\"nazm-a\">في البَيعِ وَالنِّكاحِ وَالمَقاصِدِ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">42</span><span class=\"nazm-s\">إِلّا شُروطاً حَلَّلَت مُحَرَّما</span><span class=\"nazm-a\">أَو عَكسَهُ فَباطِلاتٌ فَاعلَما</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">43</span><span class=\"nazm-s\">تُستَعمَلُ القُرعَةُ عِندَ المُبهَمِ</span><span class=\"nazm-a\">مِنَ الحُقوقِ أَو لَدى التَّزاحُمِ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">44</span><span class=\"nazm-s\">وَإِن تَساوى العَمَلانِ اِجتَمَعا</span><span class=\"nazm-a\">وَفُعِلَ إِحداهُما فَاستَمِعا</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">45</span><span class=\"nazm-s\">وَكُلُّ مَشغولٍ فَلا يُشغَلُ</span><span class=\"nazm-a\">مِثالُهُ المَرهونُ وَالمُسَبَّلُ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">46</span><span class=\"nazm-s\">وَمَن يُؤَدِّ عَن أَخيهِ واجِبا</span><span class=\"nazm-a\">لَهُ الرُّجوعُ إِن نَوى يُطالِبا</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">47</span><span class=\"nazm-s\">والوازِعُ الطَّبعِيُّ عَنِ العِصيانِ</span><span class=\"nazm-a\">كالوازِعِ الشَّرعِيِّ بِلا نُكرانِ</span></div>",
-"<div class=\"nazm-head\">الخاتمة <small>(الأبيات 48–49)</small></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">48</span><span class=\"nazm-s\">وَالحَمدُ لِلَّهِ عَلى التَّمامِ</span><span class=\"nazm-a\">في البَدءِ وَالخِتامِ وَالدَّوامِ</span></div><div class=\"nazm-bayt\"><span class=\"nazm-n\">49</span><span class=\"nazm-s\">ثُمَّ الصَّلاةُ مَع سَلامٍ شائِعِ</span><span class=\"nazm-a\">عَلى النَّبِيِّ وَصَحبِهِ وَالتّابِعِ</span></div>"
+"<div class=\"nazm-head\">المقدمة <small>(الأبيات 1–10)</small></div><div class=\"nazm-bayt\" data-n=\"1\"><span class=\"nazm-n\">1</span><span class=\"nazm-s\">الحَمدُ لِلَّهِ العَلِيِّ الأَرفَقِ</span><span class=\"nazm-a\">وَجامِعِ الأَشياءِ وَالمُفَرِّقِ</span></div><div class=\"nazm-bayt\" data-n=\"2\"><span class=\"nazm-n\">2</span><span class=\"nazm-s\">ذي النِّعَمِ الواسِعَةِ الغَزيرَه</span><span class=\"nazm-a\">وَالحِكَمِ الباهِرَةِ الكَثيرَه</span></div><div class=\"nazm-bayt\" data-n=\"3\"><span class=\"nazm-n\">3</span><span class=\"nazm-s\">ثُمَّ الصَّلاةُ مَع سَلامٍ دائِمِ</span><span class=\"nazm-a\">عَلى الرَّسولِ القُرَشِيِّ الخاتِمِ</span></div><div class=\"nazm-bayt\" data-n=\"4\"><span class=\"nazm-n\">4</span><span class=\"nazm-s\">وَآلِهِ وَصَحبِهِ الأَبرارِ</span><span class=\"nazm-a\">الحائِزي مَراتِبَ الفَخارِ</span></div><div class=\"nazm-bayt\" data-n=\"5\"><span class=\"nazm-n\">5</span><span class=\"nazm-s\">اِعلَم هُديتَ أَنَّ أَفضَلَ المِنَن</span><span class=\"nazm-a\">عِلمٌ يُزيلُ الشَّكَّ عَنكَ وَالدَّرَن</span></div><div class=\"nazm-bayt\" data-n=\"6\"><span class=\"nazm-n\">6</span><span class=\"nazm-s\">وَيَكشِفُ الحَقَّ لِذي القُلوبِ</span><span class=\"nazm-a\">وَيوصِلُ العَبدَ إِلى المَطلوبِ</span></div><div class=\"nazm-bayt\" data-n=\"7\"><span class=\"nazm-n\">7</span><span class=\"nazm-s\">فَاحرِص عَلى فَهمِكَ لِلقَواعِدِ</span><span class=\"nazm-a\">جامِعَةِ المَسائِلِ الشَّوارِدِ</span></div><div class=\"nazm-bayt\" data-n=\"8\"><span class=\"nazm-n\">8</span><span class=\"nazm-s\">فَتَرتَقي في العِلمِ خَيرَ مُرتَقى</span><span class=\"nazm-a\">وَتَقتَفي سُبُلَ الَّذي قَد وُفِّقا</span></div><div class=\"nazm-bayt\" data-n=\"9\"><span class=\"nazm-n\">9</span><span class=\"nazm-s\">فَهَذِهِ قَواعِدٌ نَظَمتُها</span><span class=\"nazm-a\">مِن كُتبِ أَهلِ العِلمِ قَد حَصَّلتُها</span></div><div class=\"nazm-bayt\" data-n=\"10\"><span class=\"nazm-n\">10</span><span class=\"nazm-s\">جَزاهُمُ المَولى عَظيمَ الأَجرِ</span><span class=\"nazm-a\">وَالعَفوَ مَع غُفرانِهِ وَالبِرِّ</span></div>",
+"<div class=\"nazm-head\">النية والمصالح والتيسير <small>(الأبيات 11–17)</small></div><div class=\"nazm-bayt\" data-n=\"11\"><span class=\"nazm-n\">11</span><span class=\"nazm-s\">وَنِيَّةٌ شَرطٌ لِسائِرِ العَمَل</span><span class=\"nazm-a\">بِها الصَّلاحُ وَالفَسادُ لِلعَمَل</span></div><div class=\"nazm-bayt\" data-n=\"12\"><span class=\"nazm-n\">12</span><span class=\"nazm-s\">الدّينُ مَبنِيٌّ عَلى المَصالِحِ</span><span class=\"nazm-a\">في جَلبِها وَالدَّرءِ لِلقَبائِحِ</span></div><div class=\"nazm-bayt\" data-n=\"13\"><span class=\"nazm-n\">13</span><span class=\"nazm-s\">فَإِن تَزاحَم عَدَدُ المَصالِحِ</span><span class=\"nazm-a\">يُقَدَّمُ الأَعلى مِنَ المَصالِحِ</span></div><div class=\"nazm-bayt\" data-n=\"14\"><span class=\"nazm-n\">14</span><span class=\"nazm-s\">وَضِدُّهُ تَزاحُمُ المَفاسِدِ</span><span class=\"nazm-a\">يُرتَكَبُ الأَدنى مِنَ المَفاسِدِ</span></div><div class=\"nazm-bayt\" data-n=\"15\"><span class=\"nazm-n\">15</span><span class=\"nazm-s\">وَمِن قَواعِدِ الشَّريعَةِ التَّيسيرُ</span><span class=\"nazm-a\">في كُلِّ أَمرٍ نابَهُ تَعسيرُ</span></div><div class=\"nazm-bayt\" data-n=\"16\"><span class=\"nazm-n\">16</span><span class=\"nazm-s\">وَلَيسَ واجِبٌ بِلا اِقتِدارِ</span><span class=\"nazm-a\">وَلا مُحَرَّمٌ مَعَ اِضطِرارِ</span></div><div class=\"nazm-bayt\" data-n=\"17\"><span class=\"nazm-n\">17</span><span class=\"nazm-s\">وَكُلُّ مَحظورٍ مَعَ الضَّرورَه</span><span class=\"nazm-a\">بِقَدرِ ما تَحتاجُهُ الضَّرورَه</span></div>",
+"<div class=\"nazm-head\">اليقين والأصول <small>(الأبيات 18–24)</small></div><div class=\"nazm-bayt\" data-n=\"18\"><span class=\"nazm-n\">18</span><span class=\"nazm-s\">وَتَرجِعُ الأَحكامُ لِليَقينِ</span><span class=\"nazm-a\">فَلا يُزيلُ الشَّكُّ لِليَقينِ</span></div><div class=\"nazm-bayt\" data-n=\"19\"><span class=\"nazm-n\">19</span><span class=\"nazm-s\">وَالأَصلُ في مِياهِنا الطَّهارَه</span><span class=\"nazm-a\">وَالأَرضِ وَالثِّيابِ وَالحِجارَه</span></div><div class=\"nazm-bayt\" data-n=\"20\"><span class=\"nazm-n\">20</span><span class=\"nazm-s\">وَالأَصلُ في الأَبضاعِ وَاللُّحومِ</span><span class=\"nazm-a\">وَالنَّفسِ وَالأَموالِ لِلمَعصومِ</span></div><div class=\"nazm-bayt\" data-n=\"21\"><span class=\"nazm-n\">21</span><span class=\"nazm-s\">تَحريمُها حَتّى يَجيءَ الحِلُّ</span><span class=\"nazm-a\">فَافهَم هَداكَ اللَّهُ ما يُمَلُّ</span></div><div class=\"nazm-bayt\" data-n=\"22\"><span class=\"nazm-n\">22</span><span class=\"nazm-s\">وَالأَصلُ في عاداتِنا الإِباحَه</span><span class=\"nazm-a\">حَتّى يَجيءَ صارِفُ الإِباحَه</span></div><div class=\"nazm-bayt\" data-n=\"23\"><span class=\"nazm-n\">23</span><span class=\"nazm-s\">وَلَيسَ مَشروعاً مِنَ الأُمورِ</span><span class=\"nazm-a\">غَيرُ الَّذي في شَرعِنا مَذكورِ</span></div><div class=\"nazm-bayt\" data-n=\"24\"><span class=\"nazm-n\">24</span><span class=\"nazm-s\">وَسائِلُ الأُمورِ كَالمَقاصِدِ</span><span class=\"nazm-a\">وَاحكُم بِهَذا الحُكمِ لِلزَّوائِدِ</span></div>",
+"<div class=\"nazm-head\">الخطأ والتبع والعرف <small>(الأبيات 25–31)</small></div><div class=\"nazm-bayt\" data-n=\"25\"><span class=\"nazm-n\">25</span><span class=\"nazm-s\">وَالخَطَأُ وَالإِكراهُ وَالنِّسيانُ</span><span class=\"nazm-a\">أَسقَطَهُ مَعبودُنا الرَّحمَنُ</span></div><div class=\"nazm-bayt\" data-n=\"26\"><span class=\"nazm-n\">26</span><span class=\"nazm-s\">لَكِن مَعَ الإِتلافِ يَثبُتُ البَدَل</span><span class=\"nazm-a\">وَيَنتَفي التَّأثيمُ عَنهُ وَالزَّلَل</span></div><div class=\"nazm-bayt\" data-n=\"27\"><span class=\"nazm-n\">27</span><span class=\"nazm-s\">وَمِن مَسائِلِ الأَحكامِ في التَّبَع</span><span class=\"nazm-a\">يَثبُتُ لا إِذا اِستَقَلَّ فَوَقَع</span></div><div class=\"nazm-bayt\" data-n=\"28\"><span class=\"nazm-n\">28</span><span class=\"nazm-s\">وَالعُرفُ مَعمولٌ بِهِ إِذا وَرَد</span><span class=\"nazm-a\">حُكمٌ مِنَ الشَّرعِ الشَّريفِ لَم يُحَدَّ</span></div><div class=\"nazm-bayt\" data-n=\"29\"><span class=\"nazm-n\">29</span><span class=\"nazm-s\">مُعاجِلُ المَحظورِ قَبلَ آنِهِ</span><span class=\"nazm-a\">قَد باءَ بِالخُسرانِ مَع حِرمانِهِ</span></div><div class=\"nazm-bayt\" data-n=\"30\"><span class=\"nazm-n\">30</span><span class=\"nazm-s\">وَإِن أَتى التَّحريمُ في نَفسِ العَمَل</span><span class=\"nazm-a\">أَو شَرطِهِ فَذو فَسادٍ وَخَلَل</span></div><div class=\"nazm-bayt\" data-n=\"31\"><span class=\"nazm-n\">31</span><span class=\"nazm-s\">وَمُتلِفُ مُؤذيهِ لَيسَ يَضمَنُ</span><span class=\"nazm-a\">بَعدَ الدِّفاعِ بِالَّتي هِيَ أَحسَنُ</span></div>",
+"<div class=\"nazm-head\">ألفاظ العموم والشروط <small>(الأبيات 32–39)</small></div><div class=\"nazm-bayt\" data-n=\"32\"><span class=\"nazm-n\">32</span><span class=\"nazm-s\">وَأَل تُفيدُ الكُلَّ في العُمومِ</span><span class=\"nazm-a\">في الجَمعِ وَالإِفرادِ كَالعَليمِ</span></div><div class=\"nazm-bayt\" data-n=\"33\"><span class=\"nazm-n\">33</span><span class=\"nazm-s\">وَالنَّكِراتُ في سِياقِ النَّفيِ</span><span class=\"nazm-a\">تُعطي العُمومَ أَو سِياقِ النَّهيِ</span></div><div class=\"nazm-bayt\" data-n=\"34\"><span class=\"nazm-n\">34</span><span class=\"nazm-s\">كَذاكَ مَن وَما تُفيدانِ مَعا</span><span class=\"nazm-a\">كُلَّ العُمومِ يا أُخَيَّ فَاسمَعا</span></div><div class=\"nazm-bayt\" data-n=\"35\"><span class=\"nazm-n\">35</span><span class=\"nazm-s\">وَمِثلُهُ المُفرَدُ إِذ يُضافُ</span><span class=\"nazm-a\">فَافهَم هُديتَ الرُّشدَ ما يُضافُ</span></div><div class=\"nazm-bayt\" data-n=\"36\"><span class=\"nazm-n\">36</span><span class=\"nazm-s\">وَلا يَتِمُّ الحُكمُ حَتّى تَجتَمِع</span><span class=\"nazm-a\">كُلُّ الشُّروطِ وَالمَوانِعُ تَرتَفِع</span></div><div class=\"nazm-bayt\" data-n=\"37\"><span class=\"nazm-n\">37</span><span class=\"nazm-s\">وَمَن أَتى بِما عَلَيهِ مِن عَمَل</span><span class=\"nazm-a\">قَدِ اِستَحَقَّ ما لَهُ عَلى العَمَل</span></div><div class=\"nazm-bayt\" data-n=\"38\"><span class=\"nazm-n\">38</span><span class=\"nazm-s\">وَيُفعَلُ البَعضُ مِنَ الأُمورِ</span><span class=\"nazm-a\">إِن شَقَّ فِعلُ سائِرِ المَأمورِ</span></div><div class=\"nazm-bayt\" data-n=\"39\"><span class=\"nazm-n\">39</span><span class=\"nazm-s\">وَكُلُّ ما نَشَأَ عَنِ المَأذونِ</span><span class=\"nazm-a\">فَذاكَ أَمرٌ لَيسَ بِالمَضمونِ</span></div>",
+"<div class=\"nazm-head\">العلة والشروط والقرعة <small>(الأبيات 40–47)</small></div><div class=\"nazm-bayt\" data-n=\"40\"><span class=\"nazm-n\">40</span><span class=\"nazm-s\">وَكُلُّ حُكمٍ دائِرٌ مَع عِلَّتِه</span><span class=\"nazm-a\">وَهيَ الَّتي قَد أَوجَبَت لِشِرعَتِه</span></div><div class=\"nazm-bayt\" data-n=\"41\"><span class=\"nazm-n\">41</span><span class=\"nazm-s\">وَكُلُّ شَرطٍ لازِمٌ لِلعاقِدِ</span><span class=\"nazm-a\">في البَيعِ وَالنِّكاحِ وَالمَقاصِدِ</span></div><div class=\"nazm-bayt\" data-n=\"42\"><span class=\"nazm-n\">42</span><span class=\"nazm-s\">إِلّا شُروطاً حَلَّلَت مُحَرَّما</span><span class=\"nazm-a\">أَو عَكسَهُ فَباطِلاتٌ فَاعلَما</span></div><div class=\"nazm-bayt\" data-n=\"43\"><span class=\"nazm-n\">43</span><span class=\"nazm-s\">تُستَعمَلُ القُرعَةُ عِندَ المُبهَمِ</span><span class=\"nazm-a\">مِنَ الحُقوقِ أَو لَدى التَّزاحُمِ</span></div><div class=\"nazm-bayt\" data-n=\"44\"><span class=\"nazm-n\">44</span><span class=\"nazm-s\">وَإِن تَساوى العَمَلانِ اِجتَمَعا</span><span class=\"nazm-a\">وَفُعِلَ إِحداهُما فَاستَمِعا</span></div><div class=\"nazm-bayt\" data-n=\"45\"><span class=\"nazm-n\">45</span><span class=\"nazm-s\">وَكُلُّ مَشغولٍ فَلا يُشغَلُ</span><span class=\"nazm-a\">مِثالُهُ المَرهونُ وَالمُسَبَّلُ</span></div><div class=\"nazm-bayt\" data-n=\"46\"><span class=\"nazm-n\">46</span><span class=\"nazm-s\">وَمَن يُؤَدِّ عَن أَخيهِ واجِبا</span><span class=\"nazm-a\">لَهُ الرُّجوعُ إِن نَوى يُطالِبا</span></div><div class=\"nazm-bayt\" data-n=\"47\"><span class=\"nazm-n\">47</span><span class=\"nazm-s\">والوازِعُ الطَّبعِيُّ عَنِ العِصيانِ</span><span class=\"nazm-a\">كالوازِعِ الشَّرعِيِّ بِلا نُكرانِ</span></div>",
+"<div class=\"nazm-head\">الخاتمة <small>(الأبيات 48–49)</small></div><div class=\"nazm-bayt\" data-n=\"48\"><span class=\"nazm-n\">48</span><span class=\"nazm-s\">وَالحَمدُ لِلَّهِ عَلى التَّمامِ</span><span class=\"nazm-a\">في البَدءِ وَالخِتامِ وَالدَّوامِ</span></div><div class=\"nazm-bayt\" data-n=\"49\"><span class=\"nazm-n\">49</span><span class=\"nazm-s\">ثُمَّ الصَّلاةُ مَع سَلامٍ شائِعِ</span><span class=\"nazm-a\">عَلى النَّبِيِّ وَصَحبِهِ وَالتّابِعِ</span></div>"
 ];
+
+
+// ---- Badr Al-Turki recitation of the poem (YouTube, Tasjilat Al-Raya), verse timings from shawared ----
+const QAWAID_FIQH_VIDEO = '7jzHPEKImMA';
+const QAWAID_FIQH_TIMES = [[40.04, 46.78], [47.72, 53.54], [53.96, 60.66], [61.46, 67.3], [67.52, 74.38], [74.96, 80.84], [81.28, 87.96], [88.6, 95.1], [95.92, 103.16], [104.46, 110.44], [110.88, 117.6], [118.28, 124.3], [124.98, 131.6], [132.56, 138.76], [139.66, 145.86], [146.34, 152.14], [152.58, 158.48], [158.84, 164.56], [165.02, 170.9], [171.26, 177.04], [177.46, 183.48], [184.0, 189.82], [190.2, 196.12], [196.58, 202.72], [203.12, 209.22], [209.9, 216.0], [216.56, 223.08], [223.64, 230.24], [230.28, 237.02], [238.0, 244.24], [244.86, 251.66], [251.68, 258.46], [258.9, 264.84], [265.32, 271.4], [272.08, 277.9], [278.74, 285.0], [285.62, 292.38], [293.06, 298.84], [299.32, 305.1], [305.62, 312.08], [312.7, 319.64], [319.8, 326.82], [327.56, 334.08], [334.96, 341.14], [341.92, 348.68], [349.54, 355.66], [356.6, 362.84], [363.7, 370.02], [370.08, 377.8]]; // [start, end] seconds in the video, verse 1..49
+const QAWAID_FIQH_GROUPS = [[1,10],[11,17],[18,24],[25,31],[32,39],[40,47],[48,49]];
+let nazmPlayer = null, nazmReady = false, nazmPending = null, nazmTimer = null, nazmCur = 0, nazmFollow = true;
+
+function nazmPageOf(n){ return QAWAID_FIQH_GROUPS.findIndex(g => n >= g[0] && n <= g[1]); }
+
+function nazmAudioBox(show){
+  let box = document.getElementById('nazmAudio');
+  if(!box){
+    box = document.createElement('div');
+    box.id = 'nazmAudio';
+    box.className = 'nazm-audio';
+    box.innerHTML = `
+      <div class="nazm-audio-row">
+        <button class="nazm-play" id="nazmPlayBtn">▶ استمع للمنظومة</button>
+        <div class="nazm-audio-info">بصوت بدر التركي<br><small>اضغط على أي بيت لسماعه</small></div>
+      </div>
+      <div class="nazm-frame" id="nazmFrameWrap" style="display:none"><div id="nazmFrame"></div></div>
+      <div class="nazm-audio-err" id="nazmErr" style="display:none">تعذّر تشغيل التسجيل هنا.
+        <a href="https://www.youtube.com/watch?v=${QAWAID_FIQH_VIDEO}" target="_blank" rel="noopener">افتحه في يوتيوب</a></div>`;
+    const page = document.getElementById('mutunBookPage');
+    page.parentNode.insertBefore(box, page);
+    document.getElementById('nazmPlayBtn').addEventListener('click', ()=>{
+      if(nazmReady && nazmPlayer.getPlayerState && nazmPlayer.getPlayerState() === 1){ nazmPlayer.pauseVideo(); return; }
+      nazmPlayFrom(nazmCur || 1);
+    });
+    page.addEventListener('click', e => {
+      const row = e.target.closest('.nazm-bayt[data-n]');
+      if(row && box.style.display !== 'none') nazmPlayFrom(Number(row.dataset.n));
+    });
+  }
+  box.style.display = show ? '' : 'none';
+  if(!show && nazmReady){ try{ nazmPlayer.pauseVideo(); }catch(e){} }
+}
+
+function nazmLoadApi(cb){
+  if(window.YT && window.YT.Player){ cb(); return; }
+  const prev = window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady = function(){ if(prev) prev(); cb(); };
+  if(!document.getElementById('ytApiScript')){
+    const s = document.createElement('script');
+    s.id = 'ytApiScript'; s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = ()=> nazmShowErr();
+    document.head.appendChild(s);
+  }
+}
+
+function nazmShowErr(){ document.getElementById('nazmErr').style.display = ''; }
+
+function nazmPlayFrom(n){
+  const t = QAWAID_FIQH_TIMES[n-1][0];
+  nazmFollow = true;
+  if(nazmReady){ nazmPlayer.seekTo(t, true); nazmPlayer.playVideo(); return; }
+  nazmPending = t;
+  if(nazmPlayer) return;
+  document.getElementById('nazmFrameWrap').style.display = '';
+  document.getElementById('nazmPlayBtn').textContent = 'جارٍ التحميل…';
+  nazmLoadApi(()=>{
+    nazmPlayer = new YT.Player('nazmFrame', {
+      videoId: QAWAID_FIQH_VIDEO, width: '100%', height: '100%',
+      playerVars: { playsinline: 1, rel: 0, modestbranding: 1, start: Math.floor(nazmPending || 40) },
+      events: {
+        onReady: ()=>{
+          nazmReady = true;
+          if(nazmPending != null){ nazmPlayer.seekTo(nazmPending, true); nazmPending = null; }
+          nazmPlayer.playVideo();
+        },
+        onStateChange: e => {
+          const playing = e.data === 1;
+          document.getElementById('nazmPlayBtn').textContent = playing ? '❚❚ إيقاف' : '▶ استمع للمنظومة';
+          clearInterval(nazmTimer);
+          if(playing) nazmTimer = setInterval(nazmTick, 300);
+        },
+        onError: ()=> nazmShowErr()
+      }
+    });
+  });
+}
+
+function nazmTick(){
+  if(!nazmReady || document.getElementById('nazmAudio').style.display === 'none') return;
+  const t = nazmPlayer.getCurrentTime();
+  let n = 0;
+  for(let i = 0; i < QAWAID_FIQH_TIMES.length; i++){ if(t >= QAWAID_FIQH_TIMES[i][0] - 0.3) n = i + 1; }
+  if(n && t > QAWAID_FIQH_TIMES[n-1][1] + 1.2 && n === QAWAID_FIQH_TIMES.length) n = 0;
+  if(n !== nazmCur) nazmCur = n;
+  if(n && nazmFollow && bookData === QAWAID_FIQH_PAGES && currentPage !== nazmPageOf(n)) showPage(nazmPageOf(n));
+  document.querySelectorAll('#mutunBookPage .nazm-bayt').forEach(el =>
+    el.classList.toggle('playing', Number(el.dataset.n) === n));
+}
 
 // ---- Mutun Talib al-Ilm ----
 const MUTUN_LIST = [
@@ -3076,9 +3184,11 @@ function openMutun(key){
   if(key === 'qawaid4') loadStaticText(QAWAID4_PAGES, 'صفحة');
   if(key === 'nawaqid') loadStaticText(NAWAQID_PAGES, 'ناقض');
   if(key === 'qawaid-fiqh') loadStaticText(QAWAID_FIQH_PAGES, 'صفحة');
+  nazmAudioBox(key === 'qawaid-fiqh');
 }
 
 document.getElementById('mutunBackBtn').addEventListener('click', ()=>{
+  if(document.getElementById('nazmAudio')) nazmAudioBox(false);
   document.getElementById('mutunDetail').style.display = 'none';
   document.getElementById('mutunMenu').style.display = '';
 });
@@ -3148,6 +3258,7 @@ function showPage(i){
 }
 
 document.getElementById('mutunPrevBtn').addEventListener('click', ()=> showPage(currentPage-1));
+['mutunPrevBtn','mutunNextBtn'].forEach(id => document.getElementById(id).addEventListener('click', ()=>{ nazmFollow = false; }));
 document.getElementById('mutunNextBtn').addEventListener('click', ()=> showPage(currentPage+1));
 
 // ---- Usul al-Thalatha (classical text, public domain, no tahqiq) ----
