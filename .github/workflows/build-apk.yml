@@ -64,6 +64,9 @@ jobs:
           curl -fL --retry 3 -o android/app/src/main/res/raw/adhan_a11.mp3 https://cdn.aladhan.com/audio/adhans/a11-mansour-al-zahrani.mp3
           ls -la android/app/src/main/res/raw/
 
+      - name: Allow location (prayer times, qibla, nearby mosques)
+        run: sed -i 's#</manifest>#    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-feature android:name="android.hardware.location.gps" android:required="false" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+
       - name: Allow exact-time prayer notifications
         run: sed -i 's#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
 

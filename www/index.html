@@ -4047,55 +4047,74 @@ function haversineKm(lat1, lon1, lat2, lon2){
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
 }
 
+async function searchMosquesAround(lat, lon, note){
+  const box = document.getElementById('mosquesList');
+  box.innerHTML = '<div class="status">جارٍ البحث عن أقرب المساجد…</div>';
+  try{
+    const query = `[out:json][timeout:15];node["amenity"="place_of_worship"]["religion"="muslim"](around:5000,${lat},${lon});out body 30;`;
+    const res = await fetch('https://overpass-api.de/api/interpreter', {
+      method: 'POST',
+      body: 'data=' + encodeURIComponent(query)
+    });
+    const data = await res.json();
+    let mosques = (data.elements || [])
+      .filter(el => el.lat && el.lon)
+      .map(el => ({
+        name: (el.tags && (el.tags['name:ar'] || el.tags.name)) || 'مسجد بدون اسم',
+        lat: el.lat, lon: el.lon,
+        dist: haversineKm(lat, lon, el.lat, el.lon)
+      }))
+      .sort((a,b) => a.dist - b.dist)
+      .slice(0, 15);
+
+    const head = note ? `<div class="status" style="margin-bottom:10px">${note}</div>` : '';
+    if(mosques.length === 0){
+      box.innerHTML = head + '<div class="status">ما لقيناش مساجد قريبة مسجّلة في الخرائط المفتوحة ضمن 5 كم. جرّب توسيع البحث لاحقاً.</div>';
+      return;
+    }
+    box.innerHTML = head + mosques.map(m => `
+      <div class="mosque-card">
+        <div>
+          <div class="mosque-name">${m.name}</div>
+          <div class="mosque-dist">${m.dist < 1 ? Math.round(m.dist*1000)+' م' : m.dist.toFixed(1)+' كم'}</div>
+        </div>
+        <a class="mosque-go-btn" href="https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lon}" target="_blank">🧭 اتجه</a>
+      </div>
+    `).join('');
+  }catch(e){
+    box.innerHTML = '<div class="status err">تعذّر البحث حالياً، تأكد من الإنترنت وحاول مرة أخرى.</div>';
+  }
+}
+
+function mosquesFallback(reason){
+  // location not available: use the place the prayer times are set for
+  let last = null;
+  try{ last = JSON.parse(localStorage.getItem('lastCoords') || 'null'); }catch(e){ /* ignore */ }
+  const c = (last && isFinite(last.lat)) ? last : (state.coords ? {...state.coords, label: TRIPOLI.name} : null);
+  if(!c){
+    document.getElementById('mosquesList').innerHTML = `<div class="status err">${reason}</div>`;
+    return;
+  }
+  searchMosquesAround(c.lat, c.lon, `${reason}<br>هذي المساجد القريبة من: <b>${c.label || 'آخر موقع محفوظ'}</b>`);
+}
+
 async function loadNearbyMosques(){
   const box = document.getElementById('mosquesList');
   box.innerHTML = '<div class="status" id="mosquesStatus">جارٍ تحديد موقعك…</div>';
 
   if(!navigator.geolocation){
-    box.innerHTML = '<div class="status err">المتصفح ما يدعمش تحديد الموقع.</div>';
+    mosquesFallback('الجهاز ما يدعمش تحديد الموقع.');
     return;
   }
 
-  navigator.geolocation.getCurrentPosition(async (pos)=>{
-    const lat = pos.coords.latitude;
-    const lon = pos.coords.longitude;
-    box.innerHTML = '<div class="status">جارٍ البحث عن أقرب المساجد…</div>';
-    try{
-      const query = `[out:json][timeout:15];node["amenity"="place_of_worship"]["religion"="muslim"](around:5000,${lat},${lon});out body 30;`;
-      const res = await fetch('https://overpass-api.de/api/interpreter', {
-        method: 'POST',
-        body: 'data=' + encodeURIComponent(query)
-      });
-      const data = await res.json();
-      let mosques = (data.elements || [])
-        .filter(el => el.lat && el.lon)
-        .map(el => ({
-          name: (el.tags && (el.tags['name:ar'] || el.tags.name)) || 'مسجد بدون اسم',
-          lat: el.lat, lon: el.lon,
-          dist: haversineKm(lat, lon, el.lat, el.lon)
-        }))
-        .sort((a,b) => a.dist - b.dist)
-        .slice(0, 15);
-
-      if(mosques.length === 0){
-        box.innerHTML = '<div class="status">ما لقيناش مساجد قريبة مسجّلة في الخرائط المفتوحة ضمن 5 كم. جرّب توسيع البحث لاحقاً.</div>';
-        return;
-      }
-      box.innerHTML = mosques.map(m => `
-        <div class="mosque-card">
-          <div>
-            <div class="mosque-name">${m.name}</div>
-            <div class="mosque-dist">${m.dist < 1 ? Math.round(m.dist*1000)+' م' : m.dist.toFixed(1)+' كم'}</div>
-          </div>
-          <a class="mosque-go-btn" href="https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lon}" target="_blank">🧭 اتجه</a>
-        </div>
-      `).join('');
-    }catch(e){
-      box.innerHTML = '<div class="status err">تعذّر البحث حالياً، حاول مرة أخرى.</div>';
-    }
-  }, ()=>{
-    box.innerHTML = '<div class="status err">تعذّر الوصول لموقعك. تأكد من تفعيل إذن الموقع.</div>';
-  }, {timeout: 10000});
+  navigator.geolocation.getCurrentPosition(pos => {
+    searchMosquesAround(pos.coords.latitude, pos.coords.longitude, '');
+  }, err => {
+    const reason = (err && err.code === 1)
+      ? 'إذن الموقع مرفوض. فعّله من إعدادات الهاتف ← التطبيقات ← مواقيت ← الأذونات ← الموقع.'
+      : 'ما قدرناش نحدد موقعك الآن. تأكد إن الـGPS مفعّل.';
+    mosquesFallback(reason);
+  }, {timeout: 15000, maximumAge: 5*60*1000, enableHighAccuracy: false});
 }
 
 document.getElementById('mosquesRefreshBtn').addEventListener('click', loadNearbyMosques);
